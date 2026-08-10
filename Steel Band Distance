@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Steel Band Alarm Distance Calculation</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f8;
+            margin: 0;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 700px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 26px;
+        }
+
+        h2 {
+            font-size: 20px;
+            border-bottom: 1px solid #ddd;
+            padding-bottom: 8px;
+            margin-top: 25px;
+        }
+
+        .input-group {
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 6px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 10px;
+            box-sizing: border-box;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 15px;
+        }
+
+        /* Unit dibuat lebih besar dan lebih jelas */
+        .unit {
+            font-size: 15px;
+            font-weight: bold;
+            color: #555;
+            margin-top: 6px;
+        }
+
+        button {
+            width: 100%;
+            padding: 13px;
+            margin-top: 10px;
+            background: #333;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #555;
+        }
+
+        .result {
+            margin-top: 25px;
+            padding: 20px;
+            background: #f0f7ff;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .alarm-label {
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .alarm-distance {
+            font-size: 32px;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        .note {
+            margin-top: 25px;
+            padding: 15px;
+            background: #fff8e1;
+            border-left: 5px solid #f0b400;
+            line-height: 1.6;
+            font-size: 15px;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Steel Band Alarm Distance Calculation</h1>
+
+    <h2>Input</h2>
+
+    <div class="input-group">
+        <label for="mandrelLength">
+            Mandrel Length (L<sub>m</sub>)
+        </label>
+
+        <input
+            type="number"
+            id="mandrelLength"
+            step="any"
+            min="0"
+            placeholder="Enter mandrel length"
+        >
+
+        <div class="unit">Unit: m</div>
+    </div>
+
+
+    <div class="input-group">
+        <label for="steelBandWidth">
+            Steel Band Width (SB)
+        </label>
+
+        <input
+            type="number"
+            id="steelBandWidth"
+            step="any"
+            min="0"
+            placeholder="Enter steel band width"
+        >
+
+        <div class="unit">Unit: mm</div>
+    </div>
+
+
+    <div class="input-group">
+        <label for="internalDiameter">
+            Internal Diameter (ID)
+        </label>
+
+        <input
+            type="number"
+            id="internalDiameter"
+            step="any"
+            min="0"
+            placeholder="Enter internal diameter"
+        >
+
+        <div class="unit">Unit: mm</div>
+    </div>
+
+
+    <div class="input-group">
+        <label for="tLiner">
+            T<sub>Liner</sub>
+        </label>
+
+        <input
+            type="number"
+            id="tLiner"
+            step="any"
+            placeholder="Enter liner temperature"
+        >
+
+        <div class="unit">Unit: °C</div>
+    </div>
+
+
+    <div class="input-group">
+        <label for="tPeak">
+            T<sub>Peak Exotherm</sub>
+        </label>
+
+        <input
+            type="number"
+            id="tPeak"
+            step="any"
+            placeholder="Enter peak exotherm temperature"
+        >
+
+        <div class="unit">Unit: °C</div>
+    </div>
+
+
+    <div class="input-group">
+        <label for="tAmbient">
+            T<sub>Ambient</sub>
+        </label>
+
+        <input
+            type="number"
+            id="tAmbient"
+            step="any"
+            placeholder="Enter ambient temperature"
+        >
+
+        <div class="unit">Unit: °C</div>
+    </div>
+
+
+    <div class="input-group">
+        <label for="alpha">
+            Coefficient of Thermal Expansion (α)
+        </label>
+
+        <select id="alpha">
+            <option value="0.000012">
+                0.000012 in/°C
+            </option>
+        </select>
+    </div>
+
+
+    <button onclick="calculate()">
+        Calculate Alarm Distance
+    </button>
+
+
+    <!-- OUTPUT -->
+
+    <div id="result" class="result hidden">
+
+        <div class="alarm-label">
+            Alarm Distance
+        </div>
+
+        <div class="alarm-distance">
+            <span id="alarmDistance">-</span> mm
+        </div>
+
+    </div>
+
+
+    <!-- CATATAN -->
+
+    <div class="note">
+
+        <strong>Catatan Tambahan:</strong>
+
+        <p>
+            Ketika proses winding berjalan lancar,
+            <strong>tambahkan jarak alarm sebesar 50 mm.</strong>
+        </p>
+
+    </div>
+
+</div>
+
+
+<script>
+
+function calculate() {
+
+    // Mengambil nilai input
+    const Lm = parseFloat(
+        document.getElementById("mandrelLength").value
+    );
+
+    const SB = parseFloat(
+        document.getElementById("steelBandWidth").value
+    );
+
+    const ID = parseFloat(
+        document.getElementById("internalDiameter").value
+    );
+
+    const TLiner = parseFloat(
+        document.getElementById("tLiner").value
+    );
+
+    const TPeak = parseFloat(
+        document.getElementById("tPeak").value
+    );
+
+    const TAmbient = parseFloat(
+        document.getElementById("tAmbient").value
+    );
+
+    const alpha = parseFloat(
+        document.getElementById("alpha").value
+    );
+
+
+    // Validasi input
+    if (
+        isNaN(Lm) ||
+        isNaN(SB) ||
+        isNaN(ID) ||
+        isNaN(TLiner) ||
+        isNaN(TPeak) ||
+        isNaN(TAmbient)
+    ) {
+        alert("Please enter all required input values.");
+        return;
+    }
+
+
+    // Rumus L
+    const L =
+        (Lm * 1000 / SB) * ID * Math.PI;
+
+
+    // Rumus Delta T
+    const deltaT =
+        TLiner + ((TPeak - TLiner) / 2) - TAmbient;
+
+
+    // Rumus Delta L
+    const deltaL =
+        L * deltaT * alpha;
+
+
+    // Rumus Delta L'
+    const deltaLPrime =
+        deltaL / 2;
+
+
+    // Rumus Delta L''
+    const deltaLDoublePrime =
+        deltaLPrime + 0.3;
+
+
+    // Alarm Distance
+    const alarmDistance =
+        deltaLDoublePrime;
+
+
+    // Menampilkan hasil
+    document.getElementById("alarmDistance").textContent =
+        alarmDistance.toFixed(3);
+
+
+    // Menampilkan output
+    document.getElementById("result").classList.remove("hidden");
+}
+
+</script>
+
+</body>
+</html>
